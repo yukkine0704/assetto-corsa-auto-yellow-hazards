@@ -1,4 +1,4 @@
--- Auto Yellow Hazards v0.1.2
+-- Auto Yellow Hazards v0.2.0
 --
 -- A client-side CSP Lua app. It reads only the flag which CSP presents to this
 -- client and changes only the player car's turning-light state. It never
@@ -20,6 +20,8 @@ local settings = ac.storage({
   activationDelay = 0.25,
   releaseDelay = 0.10,
   showNotifications = true,
+  enableRollingStartHazards = true,
+  rollingStartSpeedKmh = 5,
   -- Test-only source override. It affects only this Lua app's decision; it
   -- never writes to race flags, physics, AI, or a server.
   simulateYellow = false
@@ -32,10 +34,13 @@ local hasReplayState = pcall(function() return sim.isReplay end)
 local stableYellow = false
 local candidateYellow = nil
 local candidateTime = 0
+local rollingStartActive = false
+local rollingStartLatched = false
 
 local automaticControlActive = false
 local appTurnedHazardsOn = false
 local hazardActivationCheckTime = nil
+local controlReason = nil
 local unsupportedWarningShown = false
 local statusText = 'Waiting for an eligible session'
 local simulationWasEnabled = false
@@ -109,9 +114,10 @@ local function releaseAutomaticControl(reason)
   automaticControlActive = false
   appTurnedHazardsOn = false
   hazardActivationCheckTime = nil
+  controlReason = nil
 end
 
-local function beginAutomaticControl()
+local function beginAutomaticControl(reason)
   local car = ac.getCar(0)
   if not car then
     automaticControlActive = false
@@ -121,8 +127,9 @@ local function beginAutomaticControl()
   end
 
   automaticControlActive = true
-  statusText = 'Yellow flag active'
-  log('Yellow flag detected')
+  controlReason = reason
+  statusText = reason == 'rolling start' and 'Rolling start active' or 'Yellow flag active'
+  log('Automatic hazards requested: ' .. reason)
 
   -- Use actual CSP state before acting. A driver who already has hazards on
   -- retains them; the app does not claim ownership and will not clear them.
@@ -146,7 +153,26 @@ local function beginAutomaticControl()
     hazardActivationCheckTime = 0.50
     unsupportedWarningShown = false
     log('Hazards enabled')
-    notify(ui.Icons.Warning, 'AUTO HAZARDS: YELLOW FLAG')
+    notify(ui.Icons.Warning, reason == 'rolling start'
+      and 'AUTO HAZARDS: ROLLING START'
+      or 'AUTO HAZARDS: YELLOW FLAG')
+  end
+end
+
+local function requestedControlReason()
+  if stableYellow then return 'yellow flag' end
+  if rollingStartActive then return 'rolling start' end
+  return nil
+end
+
+local function updateAutomaticControl()
+  local reason = requestedControlReason()
+  if reason and not automaticControlActive then
+    beginAutomaticControl(reason)
+  elseif not reason and automaticControlActive then
+    releaseAutomaticControl('all automatic conditions cleared')
+  elseif reason then
+    controlReason = reason
   end
 end
 
@@ -155,11 +181,9 @@ local function applyStableYellowState(isYellow)
   stableYellow = isYellow
 
   if isYellow then
-    beginAutomaticControl()
+    log('Yellow flag detected')
   else
-    statusText = 'Yellow flag cleared'
     log('Yellow flag cleared')
-    releaseAutomaticControl('yellow flag cleared')
   end
 end
 
@@ -191,8 +215,35 @@ local function releaseForHardGuard(reason)
   candidateYellow = nil
   candidateTime = 0
   stableYellow = false
+  rollingStartActive = false
+  rollingStartLatched = false
   statusText = reason
   releaseAutomaticControl(reason)
+end
+
+local function updateRollingStartPhase(car)
+  local session = ac.getSession(sim.currentSessionIndex)
+  local isPreGreenRace = session ~= nil
+    and settings.enableRollingStartHazards
+    and session.type == ac.SessionType.Race
+    and not sim.isSessionStarted
+    and sim.raceFlagType ~= ac.FlagType.Start
+
+  if isPreGreenRace and not rollingStartLatched
+      and car.speedKmh >= math.max(settings.rollingStartSpeedKmh, 1) then
+    rollingStartLatched = true
+    log('Rolling start movement detected')
+  end
+
+  local nextRollingStartActive = isPreGreenRace and rollingStartLatched or false
+  if nextRollingStartActive ~= rollingStartActive then
+    rollingStartActive = nextRollingStartActive
+    log(rollingStartActive and 'Rolling start phase active' or 'Rolling start phase ended')
+  end
+
+  if not isPreGreenRace then
+    rollingStartLatched = false
+  end
 end
 
 function script.update(dt)
@@ -237,8 +288,10 @@ function script.update(dt)
   -- The test setting changes only this local boolean, not CSP race state.
   local rawYellow = settings.simulateYellow or sim.raceFlagType == ac.FlagType.Caution
   updateYellowDebounce(rawYellow, dt)
+  updateRollingStartPhase(car)
+  updateAutomaticControl()
 
-  if not rawYellow and not stableYellow then
+  if not rawYellow and not stableYellow and not rollingStartActive then
     statusText = 'Monitoring for a yellow flag'
   elseif settings.simulateYellow and not stableYellow then
     statusText = 'Local yellow simulation pending'
@@ -268,6 +321,15 @@ function script.windowMain(_)
   settings.releaseDelay = ui.slider('Yellow release delay', settings.releaseDelay, 0, 2, '%.2f s', 2)
 
   ui.separator()
+  ui.text('Rolling starts')
+  checkbox('Automatic hazards during rolling starts', 'enableRollingStartHazards')
+  if settings.enableRollingStartHazards then
+    settings.rollingStartSpeedKmh = ui.slider(
+      'Formation movement threshold', settings.rollingStartSpeedKmh, 1, 30, '%.0f km/h')
+  end
+  ui.textWrapped('After formation movement is detected, hazards stay on until the green/start flag or race start.')
+
+  ui.separator()
   ui.text('Testing')
   checkbox('Simulate yellow flag locally', 'simulateYellow')
   ui.textWrapped('This tests only Auto Yellow Hazards. It does not set a CSP race flag, change physics, or affect a server.')
@@ -275,6 +337,7 @@ function script.windowMain(_)
   ui.separator()
   ui.textWrapped(statusText)
   if automaticControlActive then
+    ui.text('Reason: ' .. (controlReason or 'unknown'))
     ui.text(appTurnedHazardsOn and 'Hazard state: app-owned' or 'Hazard state: manual/unowned')
   end
 end

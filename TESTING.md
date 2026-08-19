@@ -22,12 +22,16 @@ This repository does not include an Assetto Corsa installation, so the following
 | Local simulation | Enable then disable **Simulate yellow flag locally** | Exercises the same debounce/controller path without changing CSP race state |
 | Qualifying | Repeat the yellow transition | Same behavior when Qualifying is enabled |
 | Race | Repeat several yellow events | One enable/disable pair per stable transition; no frame-by-frame toggling |
+| Rolling start | In a Race session, begin moving before green and exceed 5 km/h | Hazards enable once, stay enabled through formation pauses, then release at green/race start |
+| Standing start | Start a normal grid race | Hazards must not arm before the green/start indication |
+| Rolling threshold | Repeat formation test at 1, 5, and 10 km/h thresholds | Arming occurs only after the selected threshold |
 | Pit lane | Enter pits during an active yellow with default settings | App-owned hazards are released; no re-enable in pit area |
 | Reset | Reset/teleport during an active yellow | App-owned hazards are released |
 | Session end | Finish or exit a session during yellow | App-owned hazards are released |
 | Manual already on | Turn hazards on before a yellow | App does not change or later clear them |
 | Advisory metadata | Use a car where manual hazards work but `hasTurningLights` reports false | App preserves manual hazards, then attempts and verifies explicit CSP control rather than failing immediately |
 | Manual override | Let app enable hazards, then manually change indicators | App relinquishes ownership and does not reverse the manual choice |
+| Overlapping reasons | Trigger/hold a yellow through a rolling-start transition | Hazards remain active until both the yellow and rolling-start reasons clear |
 | Supported road car | Kunos road car with CSP indicators | Hazards are visible |
 | Race car | Kunos race car with applicable CSP indicator config | No errors; hazards work only if supported |
 | Mod car | CSP-enabled mod car | Hazards work if `hasTurningLights` is true |

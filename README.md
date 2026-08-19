@@ -14,6 +14,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 - Preserves hazards that were already manually enabled before a yellow flag.
 - Relinquishes ownership if the driver changes the indicator state while the app is active.
 - Supports configurable Race, Qualifying, and Practice sessions.
+- Detects pre-green formation movement in Race sessions and keeps hazards active through a rolling start.
 - Skips pit areas by default and releases its own state on pit entry, reset/teleport, session end, menu/loading, disabled sessions, and replay mode when CSP exposes it.
 - Safely skips cars without CSP turning-light support.
 
@@ -25,7 +26,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 
 ## Installation
 
-1. Download `AutoYellowHazards-v0.1.2.zip` from the release assets.
+1. Download `AutoYellowHazards-v0.2.0.zip` from the release assets.
 2. Drag the ZIP onto Content Manager and accept the installation. The archive has the verified CSP app path `apps/lua/AutoYellowHazards/`.
 3. Alternatively, extract the ZIP into your Assetto Corsa root so these files exist:
 
@@ -46,6 +47,8 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 | Yellow activation delay | 0.25 s | Stable yellow time required before enabling |
 | Yellow release delay | 0.10 s | Stable clear time required before releasing |
 | Show status notifications | On | Toast notification for automatic actions and unsupported cars |
+| Automatic hazards during rolling starts | On | Arms when pre-green formation movement reaches the configured threshold; releases at green/race start |
+| Formation movement threshold | 5 km/h | Minimum pre-green speed that identifies rolling formation movement |
 | Simulate yellow flag locally | Off | Tests this app’s logic only; does not create a CSP/server flag or alter physics |
 
 ## CSP API and flag semantics
@@ -56,6 +59,12 @@ The implementation was checked against the official [CSP Lua SDK](https://github
 - CSP exposes this as one currently presented flag enum, not a collection of sector/global flags. The API does not identify its geographic scope or expose concurrent flags. Therefore the app reacts only when CSP itself reports **Caution** to this client; it does not derive competitive information from other cars, sectors, or server data.
 - Compatibility/state checks are `ac.getCar(0).hasTurningLights` and `ac.getCar(0).hazardLights`.
 - Control is `ac.setTurningLights(ac.TurningLights.Hazards)` and `ac.setTurningLights(ac.TurningLights.None)`.
+
+### Rolling-start behavior
+
+CSP does not expose one universal “formation lap” phase for every server, mod, and race mode. Auto Yellow Hazards therefore uses a conservative local detector: in a Race session, before `isSessionStarted` and before `ac.FlagType.Start` (green), it arms once the player exceeds the configurable formation-movement threshold. Once armed, hazards remain requested even if the formation briefly slows or stops, and are released at the first green/start indication. A normal standing start should not arm because the first meaningful movement occurs after green.
+
+Disable **Automatic hazards during rolling starts** for race formats where this heuristic does not match the organizer’s procedure.
 
 ## Compatibility and manual controls
 

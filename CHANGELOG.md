@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-08-19
+
+### Added
+
+- Rolling-start hazard mode for Race sessions: arms after pre-green formation movement and releases at green/race start.
+- Configurable formation movement threshold, defaulting to 5 km/h.
+
 ## [0.1.2] - 2026-08-19
 
 ### Fixed
