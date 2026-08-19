@@ -1,81 +1,238 @@
 -- Auto Yellow Hazards v0.1.0
--- CSP Lua app. This runs in the client process and never alters car physics or
--- race rules. CSP's explicit turning-light setter avoids emulating a key press.
+--
+-- A client-side CSP Lua app. It reads only the flag which CSP presents to this
+-- client and changes only the player car's turning-light state. It never
+-- changes car physics, race rules, AI, or server state.
+--
+-- API basis (official CSP Lua SDK):
+--   ac.getSim().raceFlagType, ac.FlagType.Caution
+--   ac.getCar(0).hasTurningLights, .hazardLights, .isInPit, .isInPitlane
+--   ac.setTurningLights(ac.TurningLights.Hazards|None)
 
 local sim = ac.getSim()
-local wasYellow = false
+
+local settings = ac.storage({
+  enabled = true,
+  enableRace = true,
+  enableQualifying = true,
+  enablePractice = true,
+  enableInPitLane = false,
+  activationDelay = 0.25,
+  releaseDelay = 0.10,
+  showNotifications = true
+})
+
+-- `ac.StateSim.isReplay` is optional in older CSP builds. Probe it once so an
+-- unsupported field cannot crash the update loop.
+local hasReplayState = pcall(function() return sim.isReplay end)
+
+local stableYellow = false
+local candidateYellow = nil
+local candidateTime = 0
+
 local automaticControlActive = false
 local appTurnedHazardsOn = false
+local unsupportedWarningShown = false
+local statusText = 'Waiting for an eligible session'
 
 local function log(message)
   ac.log('[AutoYellowHazards] ' .. message)
 end
 
+local function warn(message)
+  ac.warn('[AutoYellowHazards] ' .. message)
+end
+
+local function notify(icon, message)
+  if settings.showNotifications then ui.toast(icon, message) end
+end
+
 local function setTurningLights(state)
   local ok, err = pcall(ac.setTurningLights, state)
   if not ok then
-    ac.warn('[AutoYellowHazards] Unable to set turning lights: ' .. tostring(err))
+    warn('Unable to set turning lights: ' .. tostring(err))
   end
   return ok
 end
 
-local function beginAutomaticControl()
-  local car = ac.getCar(0)
-  if not car or not car.hasTurningLights then
-    log('Hazards unavailable for this car; automatic control skipped')
-    return
-  end
+local function currentSessionIsEnabled()
+  local session = ac.getSession(sim.currentSessionIndex)
+  if not session then return false, 'No active session' end
 
-  automaticControlActive = true
-
-  -- Never toggle. If the driver already enabled hazards, leave that manual state
-  -- alone and do not claim ownership of it.
-  if car.hazardLights then
-    appTurnedHazardsOn = false
-    log('Yellow flag detected; hazards were already enabled')
-    return
+  if session.type == ac.SessionType.Race then
+    return settings.enableRace, 'Race disabled in settings'
   end
-
-  if setTurningLights(ac.TurningLights.Hazards) then
-    appTurnedHazardsOn = true
-    log('Yellow flag detected; hazards enabled')
+  if session.type == ac.SessionType.Qualify then
+    return settings.enableQualifying, 'Qualifying disabled in settings'
   end
+  if session.type == ac.SessionType.Practice then
+    return settings.enablePractice, 'Practice disabled in settings'
+  end
+  return false, 'Session type is not enabled'
 end
 
-local function endAutomaticControl()
+local function hardGuardReason(car)
+  if not settings.enabled then return 'Automatic hazards are disabled' end
+  if sim.isInMainMenu then return 'Main menu or loading screen' end
+  if sim.isSessionFinished then return 'Session has finished' end
+  if hasReplayState and sim.isReplay then return 'Replay mode' end
+  if not car then return 'Player car is unavailable' end
+  if car.justJumped then return 'Car reset or teleport' end
+  if not settings.enableInPitLane and (car.isInPit or car.isInPitlane) then
+    return 'Pit area excluded by settings'
+  end
+  local sessionEnabled, sessionReason = currentSessionIsEnabled()
+  if not sessionEnabled then return sessionReason end
+  return nil
+end
+
+local function releaseAutomaticControl(reason)
   if not automaticControlActive then return end
 
   local car = ac.getCar(0)
-  -- Only clear a state this app set. If manual input took over, do nothing.
+  -- We only turn hazards off when this app turned them on and they are still
+  -- active. This preserves pre-existing manual hazards and avoids a toggle.
   if appTurnedHazardsOn and car and car.hazardLights then
     if setTurningLights(ac.TurningLights.None) then
-      log('Yellow flag cleared; hazards disabled')
+      log('Hazards disabled' .. (reason and ': ' .. reason or ''))
+      notify(ui.Icons.Confirm, 'AUTO HAZARDS: released')
     end
-  else
-    log('Yellow flag cleared')
+  elseif reason then
+    log('Automatic control released: ' .. reason)
   end
 
   automaticControlActive = false
   appTurnedHazardsOn = false
 end
 
-function script.update(_)
-  -- raceFlagType is the flag CSP is currently presenting to this client.
-  local isYellow = sim.raceFlagType == ac.FlagType.Caution
-  if isYellow == wasYellow then return end
+local function beginAutomaticControl()
+  local car = ac.getCar(0)
+  if not car or not car.hasTurningLights then
+    automaticControlActive = false
+    appTurnedHazardsOn = false
+    statusText = 'Yellow flag detected; this car has no CSP turning lights'
+    if not unsupportedWarningShown then
+      unsupportedWarningShown = true
+      warn('Hazards unavailable for this car; automatic control skipped')
+      notify(ui.Icons.Warning, 'AUTO HAZARDS: unavailable for this car')
+    end
+    return
+  end
 
-  wasYellow = isYellow
-  if isYellow then
-    beginAutomaticControl()
-  else
-    endAutomaticControl()
+  unsupportedWarningShown = false
+  automaticControlActive = true
+  statusText = 'Yellow flag active'
+  log('Yellow flag detected')
+
+  -- Use actual CSP state before acting. A driver who already has hazards on
+  -- retains them; the app does not claim ownership and will not clear them.
+  if car.hazardLights then
+    appTurnedHazardsOn = false
+    log('Hazards already enabled; preserving manual state')
+    return
+  end
+
+  if setTurningLights(ac.TurningLights.Hazards) then
+    appTurnedHazardsOn = true
+    log('Hazards enabled')
+    notify(ui.Icons.Warning, 'AUTO HAZARDS: YELLOW FLAG')
   end
 end
 
+local function applyStableYellowState(isYellow)
+  if stableYellow == isYellow then return end
+  stableYellow = isYellow
+
+  if isYellow then
+    beginAutomaticControl()
+  else
+    statusText = 'Yellow flag cleared'
+    log('Yellow flag cleared')
+    releaseAutomaticControl('yellow flag cleared')
+  end
+end
+
+local function updateYellowDebounce(rawYellow, dt)
+  if rawYellow == stableYellow then
+    candidateYellow = nil
+    candidateTime = 0
+    return
+  end
+
+  if candidateYellow ~= rawYellow then
+    candidateYellow = rawYellow
+    candidateTime = 0
+  end
+
+  -- Ignore pathological hitch lengths: one long loading hitch must not satisfy
+  -- a debounce interval by itself.
+  candidateTime = candidateTime + math.min(math.max(dt or 0, 0), 0.25)
+  local required = rawYellow and math.max(settings.activationDelay, 0)
+    or math.max(settings.releaseDelay, 0)
+  if candidateTime >= required then
+    candidateYellow = nil
+    candidateTime = 0
+    applyStableYellowState(rawYellow)
+  end
+end
+
+local function releaseForHardGuard(reason)
+  candidateYellow = nil
+  candidateTime = 0
+  stableYellow = false
+  statusText = reason
+  releaseAutomaticControl(reason)
+end
+
+function script.update(dt)
+  local car = ac.getCar(0)
+  local guardReason = hardGuardReason(car)
+  if guardReason then
+    releaseForHardGuard(guardReason)
+    return
+  end
+
+  -- If the driver changes the indicator state while the app-owned hazards are
+  -- active, stop claiming ownership. This means a manual override will not be
+  -- reversed when the yellow flag later clears.
+  if automaticControlActive and appTurnedHazardsOn and not car.hazardLights then
+    appTurnedHazardsOn = false
+    log('Manual turning-light change detected; releasing ownership')
+  end
+
+  -- `raceFlagType` is a single enum: it is the current flag CSP is presenting
+  -- to this client, rather than a list of all track-sector or server flags.
+  local rawYellow = sim.raceFlagType == ac.FlagType.Caution
+  updateYellowDebounce(rawYellow, dt)
+
+  if not rawYellow and not stableYellow then
+    statusText = 'Monitoring for a yellow flag'
+  end
+end
+
+local function checkbox(label, key)
+  if ui.checkbox(label, settings[key]) then settings[key] = not settings[key] end
+end
+
 function script.windowMain(_)
-  ui.text('Auto Yellow Hazards')
+  ui.header('Auto Yellow Hazards')
+  checkbox('Enable automatic hazards', 'enabled')
+
   ui.separator()
-  ui.text('CSP-native hazard controller')
-  ui.text(wasYellow and 'Yellow flag: active' or 'Yellow flag: inactive')
-  ui.text(automaticControlActive and 'Automatic mode: active' or 'Automatic mode: idle')
+  ui.text('Enabled sessions')
+  checkbox('Race', 'enableRace')
+  checkbox('Qualifying', 'enableQualifying')
+  checkbox('Practice', 'enablePractice')
+
+  ui.separator()
+  checkbox('Activate in pit lane', 'enableInPitLane')
+  checkbox('Show status notifications', 'showNotifications')
+  settings.activationDelay = ui.slider('Yellow activation delay', settings.activationDelay, 0, 2, '%.2f s', 2)
+  settings.releaseDelay = ui.slider('Yellow release delay', settings.releaseDelay, 0, 2, '%.2f s', 2)
+
+  ui.separator()
+  ui.textWrapped(statusText)
+  if automaticControlActive then
+    ui.text(appTurnedHazardsOn and 'Hazard state: app-owned' or 'Hazard state: manual/unowned')
+  end
 end
