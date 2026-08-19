@@ -6,6 +6,9 @@ install/
 .luacheckcache
 *.luac
 
+# Node-based development-only syntax checker
+node_modules/
+
 # Editors and operating systems
 .vscode/
 .idea/
