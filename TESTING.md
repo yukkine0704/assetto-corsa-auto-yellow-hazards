@@ -26,6 +26,7 @@ This repository does not include an Assetto Corsa installation, so the following
 | Reset | Reset/teleport during an active yellow | App-owned hazards are released |
 | Session end | Finish or exit a session during yellow | App-owned hazards are released |
 | Manual already on | Turn hazards on before a yellow | App does not change or later clear them |
+| Advisory metadata | Use a car where manual hazards work but `hasTurningLights` reports false | App preserves manual hazards, then attempts and verifies explicit CSP control rather than failing immediately |
 | Manual override | Let app enable hazards, then manually change indicators | App relinquishes ownership and does not reverse the manual choice |
 | Supported road car | Kunos road car with CSP indicators | Hazards are visible |
 | Race car | Kunos race car with applicable CSP indicator config | No errors; hazards work only if supported |

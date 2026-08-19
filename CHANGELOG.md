@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-08-19
+
+### Fixed
+
+- Preserve manually enabled hazards before checking advisory car-compatibility metadata.
+- Attempt and verify explicit CSP hazard control even when a car reports `hasTurningLights = false`, avoiding false unavailable warnings for compatible car configurations.
+
 ## [0.1.1] - 2026-08-18
 
 ### Added

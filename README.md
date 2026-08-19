@@ -59,7 +59,7 @@ The implementation was checked against the official [CSP Lua SDK](https://github
 
 ## Compatibility and manual controls
 
-Cars need CSP turning lights configured to participate. If `hasTurningLights` is false, Auto Yellow Hazards makes no control call, logs one warning, optionally shows a small unavailable notice, and otherwise continues safely.
+Cars need CSP turning lights configured to participate. `hasTurningLights` is treated as advisory metadata rather than a hard veto because some car configurations can accept the explicit CSP hazard command while reporting that field incorrectly. The app first preserves an already-active manual `hazardLights` state, then verifies whether its explicit command changes observable hazard state. If it does not, it logs one warning, optionally shows a small unavailable notice, and otherwise continues safely.
 
 The app reads the actual `hazardLights` state before enabling anything. If hazards were already on, it leaves them on and never clears them. If the app enabled hazards and the player subsequently changes the indicator state, it gives up ownership and will not reverse that later. CSP does not expose the origin of every input event, so it cannot distinguish every possible simultaneous manual action; the ownership approach is the most reliable behavior available from the documented state and explicit setter APIs.
 

@@ -1,4 +1,4 @@
--- Auto Yellow Hazards v0.1.1
+-- Auto Yellow Hazards v0.1.2
 --
 -- A client-side CSP Lua app. It reads only the flag which CSP presents to this
 -- client and changes only the player car's turning-light state. It never
@@ -35,6 +35,7 @@ local candidateTime = 0
 
 local automaticControlActive = false
 local appTurnedHazardsOn = false
+local hazardActivationCheckTime = nil
 local unsupportedWarningShown = false
 local statusText = 'Waiting for an eligible session'
 local simulationWasEnabled = false
@@ -107,23 +108,18 @@ local function releaseAutomaticControl(reason)
 
   automaticControlActive = false
   appTurnedHazardsOn = false
+  hazardActivationCheckTime = nil
 end
 
 local function beginAutomaticControl()
   local car = ac.getCar(0)
-  if not car or not car.hasTurningLights then
+  if not car then
     automaticControlActive = false
     appTurnedHazardsOn = false
-    statusText = 'Yellow flag detected; this car has no CSP turning lights'
-    if not unsupportedWarningShown then
-      unsupportedWarningShown = true
-      warn('Hazards unavailable for this car; automatic control skipped')
-      notify(ui.Icons.Warning, 'AUTO HAZARDS: unavailable for this car')
-    end
+    statusText = 'Yellow flag detected; player car is unavailable'
     return
   end
 
-  unsupportedWarningShown = false
   automaticControlActive = true
   statusText = 'Yellow flag active'
   log('Yellow flag detected')
@@ -132,12 +128,23 @@ local function beginAutomaticControl()
   -- retains them; the app does not claim ownership and will not clear them.
   if car.hazardLights then
     appTurnedHazardsOn = false
+    hazardActivationCheckTime = nil
     log('Hazards already enabled; preserving manual state')
     return
   end
 
+  -- `hasTurningLights` is useful metadata, but some car configs report it
+  -- incorrectly despite accepting the explicit CSP command. Do not use it as
+  -- a hard compatibility gate; verify the observable hazard state instead.
+  if not car.hasTurningLights then
+    log('Car reports no turning lights; trying explicit hazard control anyway')
+    statusText = 'Trying explicit hazard control for this car'
+  end
+
   if setTurningLights(ac.TurningLights.Hazards) then
     appTurnedHazardsOn = true
+    hazardActivationCheckTime = 0.50
+    unsupportedWarningShown = false
     log('Hazards enabled')
     notify(ui.Icons.Warning, 'AUTO HAZARDS: YELLOW FLAG')
   end
@@ -199,7 +206,23 @@ function script.update(dt)
   -- If the driver changes the indicator state while the app-owned hazards are
   -- active, stop claiming ownership. This means a manual override will not be
   -- reversed when the yellow flag later clears.
-  if automaticControlActive and appTurnedHazardsOn and not car.hazardLights then
+  if automaticControlActive and appTurnedHazardsOn and hazardActivationCheckTime then
+    if car.hazardLights then
+      hazardActivationCheckTime = nil
+    else
+      hazardActivationCheckTime = hazardActivationCheckTime - math.max(dt or 0, 0)
+      if hazardActivationCheckTime <= 0 then
+        hazardActivationCheckTime = nil
+        appTurnedHazardsOn = false
+        statusText = 'Hazard control unavailable for this car'
+        if not unsupportedWarningShown then
+          unsupportedWarningShown = true
+          warn('Hazard command had no observable effect; automatic control skipped')
+          notify(ui.Icons.Warning, 'AUTO HAZARDS: unavailable for this car')
+        end
+      end
+    end
+  elseif automaticControlActive and appTurnedHazardsOn and not car.hazardLights then
     appTurnedHazardsOn = false
     log('Manual turning-light change detected; releasing ownership')
   end
