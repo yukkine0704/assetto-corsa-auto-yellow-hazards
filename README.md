@@ -46,6 +46,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 | Yellow activation delay | 0.25 s | Stable yellow time required before enabling |
 | Yellow release delay | 0.10 s | Stable clear time required before releasing |
 | Show status notifications | On | Toast notification for automatic actions and unsupported cars |
+| Simulate yellow flag locally | Off | Tests this app’s logic only; does not create a CSP/server flag or alter physics |
 
 ## CSP API and flag semantics
 
@@ -61,6 +62,10 @@ The implementation was checked against the official [CSP Lua SDK](https://github
 Cars need CSP turning lights configured to participate. If `hasTurningLights` is false, Auto Yellow Hazards makes no control call, logs one warning, optionally shows a small unavailable notice, and otherwise continues safely.
 
 The app reads the actual `hazardLights` state before enabling anything. If hazards were already on, it leaves them on and never clears them. If the app enabled hazards and the player subsequently changes the indicator state, it gives up ownership and will not reverse that later. CSP does not expose the origin of every input event, so it cannot distinguish every possible simultaneous manual action; the ownership approach is the most reliable behavior available from the documented state and explicit setter APIs.
+
+## Local test switch
+
+For a repeatable offline test, open the app and enable **Simulate yellow flag locally**. After the configured activation delay, the app follows its normal automatic-hazard path. Disable it to test release. This setting overrides only the app’s input boolean: it does not call `physics.overrideRacingFlag()`, does not show or alter CSP’s actual race flag, and does not affect physics, AI, server state, or other clients.
 
 ## Multiplayer, replay, and privacy
 

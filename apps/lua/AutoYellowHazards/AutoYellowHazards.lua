@@ -1,4 +1,4 @@
--- Auto Yellow Hazards v0.1.0
+-- Auto Yellow Hazards v0.1.1
 --
 -- A client-side CSP Lua app. It reads only the flag which CSP presents to this
 -- client and changes only the player car's turning-light state. It never
@@ -19,7 +19,10 @@ local settings = ac.storage({
   enableInPitLane = false,
   activationDelay = 0.25,
   releaseDelay = 0.10,
-  showNotifications = true
+  showNotifications = true,
+  -- Test-only source override. It affects only this Lua app's decision; it
+  -- never writes to race flags, physics, AI, or a server.
+  simulateYellow = false
 })
 
 -- `ac.StateSim.isReplay` is optional in older CSP builds. Probe it once so an
@@ -34,6 +37,7 @@ local automaticControlActive = false
 local appTurnedHazardsOn = false
 local unsupportedWarningShown = false
 local statusText = 'Waiting for an eligible session'
+local simulationWasEnabled = false
 
 local function log(message)
   ac.log('[AutoYellowHazards] ' .. message)
@@ -200,13 +204,23 @@ function script.update(dt)
     log('Manual turning-light change detected; releasing ownership')
   end
 
+  if settings.simulateYellow ~= simulationWasEnabled then
+    simulationWasEnabled = settings.simulateYellow
+    log(simulationWasEnabled and 'Local yellow simulation enabled' or 'Local yellow simulation disabled')
+  end
+
   -- `raceFlagType` is a single enum: it is the current flag CSP is presenting
   -- to this client, rather than a list of all track-sector or server flags.
-  local rawYellow = sim.raceFlagType == ac.FlagType.Caution
+  -- The test setting changes only this local boolean, not CSP race state.
+  local rawYellow = settings.simulateYellow or sim.raceFlagType == ac.FlagType.Caution
   updateYellowDebounce(rawYellow, dt)
 
   if not rawYellow and not stableYellow then
     statusText = 'Monitoring for a yellow flag'
+  elseif settings.simulateYellow and not stableYellow then
+    statusText = 'Local yellow simulation pending'
+  elseif settings.simulateYellow then
+    statusText = 'Local yellow simulation active'
   end
 end
 
@@ -229,6 +243,11 @@ function script.windowMain(_)
   checkbox('Show status notifications', 'showNotifications')
   settings.activationDelay = ui.slider('Yellow activation delay', settings.activationDelay, 0, 2, '%.2f s', 2)
   settings.releaseDelay = ui.slider('Yellow release delay', settings.releaseDelay, 0, 2, '%.2f s', 2)
+
+  ui.separator()
+  ui.text('Testing')
+  checkbox('Simulate yellow flag locally', 'simulateYellow')
+  ui.textWrapped('This tests only Auto Yellow Hazards. It does not set a CSP race flag, change physics, or affect a server.')
 
   ui.separator()
   ui.textWrapped(statusText)

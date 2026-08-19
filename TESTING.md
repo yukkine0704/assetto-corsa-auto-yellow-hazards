@@ -19,6 +19,7 @@ This repository does not include an Assetto Corsa installation, so the following
 | Area | Procedure | Expected result |
 | --- | --- | --- |
 | Practice | Trigger a yellow flag, wait 0.25 s, clear it | Hazards enable once and disable once after 0.10 s |
+| Local simulation | Enable then disable **Simulate yellow flag locally** | Exercises the same debounce/controller path without changing CSP race state |
 | Qualifying | Repeat the yellow transition | Same behavior when Qualifying is enabled |
 | Race | Repeat several yellow events | One enable/disable pair per stable transition; no frame-by-frame toggling |
 | Pit lane | Enter pits during an active yellow with default settings | App-owned hazards are released; no re-enable in pit area |
