@@ -82,7 +82,7 @@ Delete `<Assetto Corsa>/apps/lua/AutoYellowHazards/`. No car, track, physics, or
 ## Development
 
 ```powershell
-git clone https://github.com/lubbo/assetto-corsa-auto-yellow-hazards.git
+git clone https://github.com/yukkine0704/assetto-corsa-auto-yellow-hazards.git
 cd assetto-corsa-auto-yellow-hazards
 npm ci
 npm run check:lua
