@@ -25,7 +25,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 
 ## Installation
 
-1. Download `AutoYellowHazards-v0.1.1.zip` from the release assets.
+1. Download `AutoYellowHazards-v0.1.2.zip` from the release assets.
 2. Drag the ZIP onto Content Manager and accept the installation. The archive has the verified CSP app path `apps/lua/AutoYellowHazards/`.
 3. Alternatively, extract the ZIP into your Assetto Corsa root so these files exist:
 
