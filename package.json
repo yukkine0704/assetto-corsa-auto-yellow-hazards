@@ -1,0 +1,12 @@
+{
+  "name": "assetto-corsa-auto-yellow-hazards-dev",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Development-only Lua syntax validation for Auto Yellow Hazards.",
+  "scripts": {
+    "check:lua": "node scripts/check-lua.js"
+  },
+  "devDependencies": {
+    "luaparse": "^0.3.1"
+  }
+}
