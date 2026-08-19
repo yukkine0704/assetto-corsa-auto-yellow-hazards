@@ -1,0 +1,19 @@
+# Generated packages and local CSP/Content Manager install copies
+dist/
+install/
+
+# Lua tooling
+.luacheckcache
+*.luac
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Local notes and secrets
+.env
+.env.*
+*.log
