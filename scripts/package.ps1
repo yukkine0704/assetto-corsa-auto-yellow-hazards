@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [string]$OutputPath = 'dist\AutoYellowHazards-v0.1.0.zip'
+  [string]$OutputPath = 'dist\AutoYellowHazards-v0.1.1.zip'
 )
 
 $ErrorActionPreference = 'Stop'
