@@ -19,6 +19,6 @@ jobs:
         run: ./scripts/package.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: AutoYellowHazards-v0.1.2
-          path: dist/AutoYellowHazards-v0.1.2.zip
+          name: AutoYellowHazards-v0.2.0
+          path: dist/AutoYellowHazards-v0.2.0.zip
           if-no-files-found: error
