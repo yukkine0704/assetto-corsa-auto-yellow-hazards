@@ -1,12 +1,15 @@
 {
-  "name": "assetto-corsa-auto-yellow-hazards-dev",
+  "name": "assetto-corsa-race-lights-dev",
   "private": true,
-  "version": "0.2.0",
-  "description": "Development-only Lua syntax validation for Auto Yellow Hazards.",
+  "version": "0.1.0",
+  "description": "Development-only validation for AC Race Lights.",
   "scripts": {
-    "check:lua": "node scripts/check-lua.js"
+    "check:lua": "node scripts/check-lua.js",
+    "test": "fengari tests/run.lua",
+    "validate": "npm run check:lua && npm test"
   },
   "devDependencies": {
+    "fengari-node-cli": "^0.1.0",
     "luaparse": "^0.3.1"
   }
 }
