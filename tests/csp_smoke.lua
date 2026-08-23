@@ -57,6 +57,7 @@ local sim = {
 }
 local sessions = {
   { type = 0 },
+  { type = 2 },
   { type = 2 }
 }
 local cars = { player, other }
@@ -108,6 +109,7 @@ end
 -- Valid Practice session stays invisible with no condition.
 update(0.1)
 assert(not player.hazardLights)
+assert(not flashControls.headlightsFlash, 'lapping must stay disabled in Practice')
 
 -- Yellow is immediate, but release needs a stable 0.5 seconds.
 sim.raceFlagType = ac.FlagType.Caution
@@ -131,15 +133,24 @@ player.isInPitlane = false
 sim.raceFlagType = ac.FlagType.None
 update(0.5)
 
+-- A stationary pre-green Race grid remains guarded.
+sim.currentSessionIndex = 1
+sim.isSessionStarted = false
+player.speedKmh = 0
+for _ = 1, 8 do update(0.25) end
+assert(not player.hazardLights, 'stationary pre-race grid must not become an incident')
+sim.isSessionStarted = true
+player.speedKmh = 80
+
 -- Strong reversed orientation triggers Incident hazards and flash immediately.
 player.look.x, player.look.z = -player.look.x, -player.look.z
 update(0.01)
 assert(player.hazardLights, 'reversed incident should request hazards')
 assert(flashControls.headlightsFlash, 'reversed incident should start flash sequence')
 
--- A new Race session resets state, arms from authoritative start, and detects
+-- The Race session then detects
 -- a genuine one-lap-behind target around 0.5 seconds physically ahead.
-sim.currentSessionIndex = 1
+sim.currentSessionIndex = 2
 sim.raceFlagType = ac.FlagType.None
 setTrackPose(player)
 player.hazardLights = false

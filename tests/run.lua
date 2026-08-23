@@ -77,6 +77,16 @@ test('priority is manual, incident, yellow, slow, lapping', function()
   equal(Arbiter.resolve(base).state, 'GUARDED')
 end)
 
+test('all modules default on while notifications and debug default off', function()
+  check(Config.defaults.masterEnabled)
+  check(Config.defaults.yellowEnabled)
+  check(Config.defaults.incidentEnabled)
+  check(Config.defaults.slowEnabled)
+  check(Config.defaults.lappingEnabled)
+  check(not Config.defaults.showNotifications)
+  check(not Config.defaults.debugEnabled)
+end)
+
 test('yellow activates immediately and clears only after delay', function()
   local yellow = Yellow.new()
   check(yellow:update(true, 0, 0.5))
@@ -196,6 +206,26 @@ test('lapping accepts 0.8 seconds and rejects invalid targets', function()
   check(not detector:update(player(), { opponent(1, 6, 0.49, 0.2, false) }, 0, timingStub, cfg), 'unlapping car behind must not trigger')
 end)
 
+test('lapping treats multiple laps identically and allows pit targets', function()
+  local detector, cfg = Lapping.new(), config()
+  local target = opponent(1, 2, 0.51, 0.4, false)
+  target.inPit = true
+  target.closingSpeed = -50
+  local active, selected, due = detector:update(player(0.50, 5), { target }, 0, timingStub, cfg)
+  check(active and due)
+  equal(selected.index, 1)
+  equal(detector.debug.lapDifference, 3)
+end)
+
+test('lapping selects ahead correctly across start finish', function()
+  local detector, cfg = Lapping.new(), config()
+  local active, target = detector:update(player(0.99, 5), {
+    opponent(1, 4, 0.01, 0.4, false), opponent(2, 4, 0.97, 0.2, false)
+  }, 0, timingStub, cfg)
+  check(active)
+  equal(target.index, 1)
+end)
+
 test('lapping repeat is per target and overtake completion is immediate', function()
   local detector, cfg = Lapping.new(), config()
   local active, target, due = detector:update(player(), {
@@ -285,6 +315,20 @@ test('hazard ownership verifies, releases, and degrades safely', function()
   equal(#calls, 1, 'unsupported output must never send an OFF command')
 end)
 
+test('incident yellow slow transitions keep one continuous hazard request', function()
+  local ownership, calls = Ownership.new(0.5), {}
+  local function setter(value) calls[#calls + 1] = value; return true end
+  ownership:update(true, false, 0, setter)
+  ownership:update(true, true, 0, setter)
+  -- Incident -> Yellow -> Slow all resolve to the same level request.
+  ownership:update(Arbiter.resolve({ masterEnabled = true, incident = true }).wantsHazards, true, 0, setter)
+  ownership:update(Arbiter.resolve({ masterEnabled = true, yellow = true }).wantsHazards, true, 0, setter)
+  ownership:update(Arbiter.resolve({ masterEnabled = true, slow = true }).wantsHazards, true, 0, setter)
+  equal(#calls, 1, 'no OFF/ON command is allowed between hazard-owning states')
+  ownership:update(false, true, 0, setter)
+  equal(#calls, 2); equal(calls[2], false)
+end)
+
 test('manual override releases owned output and expires after ten seconds', function()
   local ownership, manual, calls = Ownership.new(0.5), ManualOverride.new(), {}
   local function setter(value) calls[#calls + 1] = value; return true end
@@ -323,6 +367,16 @@ test('pit guard suppresses every automatic output', function()
   equal(result.state, 'GUARDED')
   check(not result.wantsHazards)
   equal(result.sequence, nil)
+end)
+
+test('manual timeout recomputes an existing condition without an edge', function()
+  local manual = ManualOverride.new()
+  manual:trigger(10, 'MANUAL_FLASH')
+  local context = { masterEnabled = true, manualOverride = manual:isActive(), yellow = true }
+  equal(Arbiter.resolve(context).state, 'MANUAL')
+  check(manual:update(10))
+  context.manualOverride = manual:isActive()
+  equal(Arbiter.resolve(context).state, 'YELLOW')
 end)
 
 test('advanced settings clamp unsafe values', function()
