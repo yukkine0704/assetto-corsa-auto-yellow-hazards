@@ -9,6 +9,7 @@ local Arbiter = require('src/state/arbiter')
 local ManualOverride = require('src/state/manual_override')
 local Scheduler = require('src/lights/scheduler')
 local Ownership = require('src/lights/ownership')
+local ManualInput = require('src/lights/manual_input')
 local Progress = require('src/race/progress')
 local Timing = require('src/race/timing')
 
@@ -201,6 +202,7 @@ test('lapping repeat is per target and overtake completion is immediate', functi
     opponent(1, 4, 0.51, 0.4, false), opponent(2, 4, 0.52, 0.7, false)
   }, 0, timingStub, cfg)
   check(active and due); equal(target.index, 1)
+  detector:start(target.index, 0)
   active, target, due = detector:update(player(), {
     opponent(1, 4, 0.51, 0.4, false), opponent(2, 4, 0.52, 0.7, false)
   }, 4.99, timingStub, cfg)
@@ -209,6 +211,7 @@ test('lapping repeat is per target and overtake completion is immediate', functi
     opponent(1, 4, 0.51, 0.4, false), opponent(2, 4, 0.52, 0.7, false)
   }, 5.00, timingStub, cfg)
   check(active and due)
+  detector:start(target.index, 5.00)
 
   -- A moves physically behind. B becomes a fresh target immediately.
   active, target, due = detector:update(player(), {
@@ -294,6 +297,18 @@ test('manual override releases owned output and expires after ten seconds', func
   check(not manual:update(9.99))
   check(manual:update(0.01), 'timeout crossing should request immediate reevaluation')
   check(not manual:isActive())
+end)
+
+test('manual input distinguishes expected automation and ignores headlights', function()
+  local input = ManualInput.new()
+  equal(input:update({ signalMode = 'NONE', flashActive = false, headlightsActive = false }, 0), nil)
+  input:expectSignal('HAZARDS')
+  equal(input:update({ signalMode = 'HAZARDS', flashActive = false, headlightsActive = true }, 0.1), nil)
+  equal(input:update({ signalMode = 'LEFT', flashActive = false, headlightsActive = false }, 0.1), 'SIGNAL_STATE_CHANGED')
+  equal(input:update({ signalMode = 'LEFT', flashActive = true, automaticFlashExpected = true }, 0.1), nil)
+  input:update({ signalMode = 'LEFT', flashActive = false }, 0.1)
+  equal(input:update({ signalMode = 'LEFT', flashActive = true }, 0.1), 'MANUAL_FLASH')
+  equal(input:update({ signalMode = 'LEFT', explicitReason = 'HAZARD_BUTTON' }, 0.1), 'HAZARD_BUTTON')
 end)
 
 test('pit guard suppresses every automatic output', function()

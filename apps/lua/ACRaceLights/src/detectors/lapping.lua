@@ -77,14 +77,17 @@ function Lapping:update(player, opponents, now, timing, config)
   self.target = closest.index
   local lastFlash = self.lastFlashByTarget[closest.index]
   local due = changed or lastFlash == nil or now - lastFlash >= config.lappingRepeatInterval
-  if due then
-    self.token = self.token + 1
-    self.lastFlashByTarget[closest.index] = now
-  end
   self.debug.active = true
   self.debug.repeatRemaining = due and config.lappingRepeatInterval
     or math.max(0, config.lappingRepeatInterval - (now - lastFlash))
   return true, closest, due, gapAbs
+end
+
+-- Commit a repeat time only when arbitration actually allows the sequence.
+function Lapping:start(targetIndex, now)
+  self.token = self.token + 1
+  self.lastFlashByTarget[targetIndex] = now
+  return self.token
 end
 
 function Lapping:prune(validIndices)

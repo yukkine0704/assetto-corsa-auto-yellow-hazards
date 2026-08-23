@@ -5,7 +5,7 @@
   "description": "Development-only validation for AC Race Lights.",
   "scripts": {
     "check:lua": "node scripts/check-lua.js",
-    "test": "fengari tests/run.lua",
+    "test": "fengari tests/run.lua && fengari tests/csp_smoke.lua",
     "validate": "npm run check:lua && npm test"
   },
   "devDependencies": {
