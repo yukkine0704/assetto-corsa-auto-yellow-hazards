@@ -22,6 +22,9 @@ This repository does not include an Assetto Corsa installation, so the following
 | Local simulation | Enable then disable **Simulate yellow flag locally** | Exercises the same debounce/controller path without changing CSP race state |
 | Qualifying | Repeat the yellow transition | Same behavior when Qualifying is enabled |
 | Race | Repeat several yellow events | One enable/disable pair per stable transition; no frame-by-frame toggling |
+| Notifications default | Start with fresh CSP storage and leave **Show notifications** off | No toast, popup, HUD notice, or live status block appears; hazards and internal logs still transition normally |
+| Notifications enabled | Enable **Show notifications**, then trigger and clear a yellow | One minimal `YELLOW FLAG` notice and one `CLEAR` notice appear |
+| Notification deduplication | Hold the same yellow state for at least 30 seconds | No additional notice appears until the automatic hazard state changes |
 | Rolling start | In a Race session, begin moving before green and exceed 5 km/h | Hazards enable once, stay enabled through formation pauses, then release at green/race start |
 | Standing start | Start a normal grid race | Hazards must not arm before the green/start indication |
 | Rolling threshold | Repeat formation test at 1, 5, and 10 km/h thresholds | Arming occurs only after the selected threshold |

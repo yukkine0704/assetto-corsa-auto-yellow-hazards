@@ -19,7 +19,7 @@ local settings = ac.storage({
   enableInPitLane = false,
   activationDelay = 0.25,
   releaseDelay = 0.10,
-  showNotifications = true,
+  showNotifications = false,
   enableRollingStartHazards = true,
   rollingStartSpeedKmh = 5,
   -- Test-only source override. It affects only this Lua app's decision; it
@@ -42,6 +42,7 @@ local appTurnedHazardsOn = false
 local hazardActivationCheckTime = nil
 local controlReason = nil
 local unsupportedWarningShown = false
+local lastNotificationState = nil
 local statusText = 'Waiting for an eligible session'
 local simulationWasEnabled = false
 
@@ -55,6 +56,12 @@ end
 
 local function notify(icon, message)
   if settings.showNotifications then ui.toast(icon, message) end
+end
+
+local function notifyHazardState(state, icon, message)
+  if lastNotificationState == state then return end
+  lastNotificationState = state
+  notify(icon, message)
 end
 
 local function setTurningLights(state)
@@ -105,7 +112,7 @@ local function releaseAutomaticControl(reason)
   if appTurnedHazardsOn and car and car.hazardLights then
     if setTurningLights(ac.TurningLights.None) then
       log('Hazards disabled' .. (reason and ': ' .. reason or ''))
-      notify(ui.Icons.Confirm, 'AUTO HAZARDS: released')
+      notifyHazardState('clear', ui.Icons.Confirm, 'AUTO HAZARDS\nCLEAR')
     end
   elseif reason then
     log('Automatic control released: ' .. reason)
@@ -115,6 +122,9 @@ local function releaseAutomaticControl(reason)
   appTurnedHazardsOn = false
   hazardActivationCheckTime = nil
   controlReason = nil
+  -- Record every control release, including ones where there was nothing left
+  -- to switch off, so a later activation can produce one fresh notice.
+  lastNotificationState = 'clear'
 end
 
 local function beginAutomaticControl(reason)
@@ -153,9 +163,9 @@ local function beginAutomaticControl(reason)
     hazardActivationCheckTime = 0.50
     unsupportedWarningShown = false
     log('Hazards enabled')
-    notify(ui.Icons.Warning, reason == 'rolling start'
-      and 'AUTO HAZARDS: ROLLING START'
-      or 'AUTO HAZARDS: YELLOW FLAG')
+    notifyHazardState('active', ui.Icons.Warning, reason == 'rolling start'
+      and 'AUTO HAZARDS\nROLLING START'
+      or 'AUTO HAZARDS\nYELLOW FLAG')
   end
 end
 
@@ -269,7 +279,7 @@ function script.update(dt)
         if not unsupportedWarningShown then
           unsupportedWarningShown = true
           warn('Hazard command had no observable effect; automatic control skipped')
-          notify(ui.Icons.Warning, 'AUTO HAZARDS: unavailable for this car')
+          notify(ui.Icons.Warning, 'AUTO HAZARDS\nUNAVAILABLE')
         end
       end
     end
@@ -316,7 +326,7 @@ function script.windowMain(_)
 
   ui.separator()
   checkbox('Activate in pit lane', 'enableInPitLane')
-  checkbox('Show status notifications', 'showNotifications')
+  checkbox('Show notifications', 'showNotifications')
   settings.activationDelay = ui.slider('Yellow activation delay', settings.activationDelay, 0, 2, '%.2f s', 2)
   settings.releaseDelay = ui.slider('Yellow release delay', settings.releaseDelay, 0, 2, '%.2f s', 2)
 
@@ -334,10 +344,12 @@ function script.windowMain(_)
   checkbox('Simulate yellow flag locally', 'simulateYellow')
   ui.textWrapped('This tests only Auto Yellow Hazards. It does not set a CSP race flag, change physics, or affect a server.')
 
-  ui.separator()
-  ui.textWrapped(statusText)
-  if automaticControlActive then
-    ui.text('Reason: ' .. (controlReason or 'unknown'))
-    ui.text(appTurnedHazardsOn and 'Hazard state: app-owned' or 'Hazard state: manual/unowned')
+  if settings.showNotifications then
+    ui.separator()
+    ui.textWrapped(statusText)
+    if automaticControlActive then
+      ui.text('Reason: ' .. (controlReason or 'unknown'))
+      ui.text(appTurnedHazardsOn and 'Hazard state: app-owned' or 'Hazard state: manual/unowned')
+    end
   end
 end

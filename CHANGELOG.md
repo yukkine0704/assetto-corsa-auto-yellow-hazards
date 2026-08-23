@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- User-facing notifications are now opt-in and disabled by default; disabling them also hides the live status block without affecting automatic hazard behavior or internal logging.
+- Enabled hazard notifications use minimal state-transition messages and suppress duplicate notices while the state is unchanged.
+
 ## [0.2.0] - 2026-08-19
 
 ### Added

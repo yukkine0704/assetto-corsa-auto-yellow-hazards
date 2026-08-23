@@ -17,6 +17,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 - Detects pre-green formation movement in Race sessions and keeps hazards active through a rolling start.
 - Skips pit areas by default and releases its own state on pit entry, reset/teleport, session end, menu/loading, disabled sessions, and replay mode when CSP exposes it.
 - Safely skips cars without CSP turning-light support.
+- Keeps all user-facing notifications off by default while automation and internal logging continue in the background.
 
 ## Requirements
 
@@ -46,7 +47,7 @@ _Screenshot placeholder — the app is intentionally a background quality-of-lif
 | Activate in pit lane | Off | Keep automation active in a pit box or pit lane |
 | Yellow activation delay | 0.25 s | Stable yellow time required before enabling |
 | Yellow release delay | 0.10 s | Stable clear time required before releasing |
-| Show status notifications | On | Toast notification for automatic actions and unsupported cars |
+| Show notifications | Off | Opt in to minimal, transition-only toasts and status text; automation and internal logs continue when off |
 | Automatic hazards during rolling starts | On | Arms when pre-green formation movement reaches the configured threshold; releases at green/race start |
 | Formation movement threshold | 5 km/h | Minimum pre-green speed that identifies rolling formation movement |
 | Simulate yellow flag locally | Off | Tests this app’s logic only; does not create a CSP/server flag or alter physics |
@@ -69,6 +70,8 @@ Disable **Automatic hazards during rolling starts** for race formats where this 
 ## Compatibility and manual controls
 
 Cars need CSP turning lights configured to participate. `hasTurningLights` is treated as advisory metadata rather than a hard veto because some car configurations can accept the explicit CSP hazard command while reporting that field incorrectly. The app first preserves an already-active manual `hazardLights` state, then verifies whether its explicit command changes observable hazard state. If it does not, it logs one warning, optionally shows a small unavailable notice, and otherwise continues safely.
+
+User-facing notifications are disabled by default. With **Show notifications** off, the app does not emit toasts or render its live status block; automatic hazard control and CSP Lua logging continue normally. When enabled, notifications are emitted only for state transitions, such as `AUTO HAZARDS / YELLOW FLAG` and `AUTO HAZARDS / CLEAR`, rather than once per update frame.
 
 The app reads the actual `hazardLights` state before enabling anything. If hazards were already on, it leaves them on and never clears them. If the app enabled hazards and the player subsequently changes the indicator state, it gives up ownership and will not reverse that later. CSP does not expose the origin of every input event, so it cannot distinguish every possible simultaneous manual action; the ownership approach is the most reliable behavior available from the documented state and explicit setter APIs.
 
