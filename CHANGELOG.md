@@ -1,43 +1,30 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+All notable changes to AC Race Lights are documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- AC Race Lights v0.1.0 release-candidate runtime and Content Manager package.
+- Yellow Hazards, Incident Warning, Slow Vehicle Hazards, and Race-only Automatic Lapping Flash, all enabled by default.
+- Central `MANUAL > INCIDENT > YELLOW > SLOW > LAPPING` arbitration.
+- Ten-second manual override with standardized CSP binding and observable-state detection; normal headlight ON/OFF is excluded.
+- Explicit, verified hazard ownership with safe unsupported-car degradation and no blind toggles.
+- Reusable non-blocking incident and lapping flash scheduler.
+- AI-spline orientation measurement, stopped detection, recovery debounce, and Incident-to-Slow direct handoff.
+- Wrap-safe physical target selection, bounded timing history, per-target repeat state, side-by-side suppression, and immediate overtake completion.
+- Player pit, pre-race grid, replay, pause, results, loading, reset, finished-session, and AI-control guards.
+- Persistent master/module settings, opt-in notifications, bounded Advanced controls, and opt-in Debug telemetry.
+- Twenty-five deterministic logic scenarios, mocked CSP lifecycle smoke test, Lua syntax validation, CI, and validated ZIP generation.
+- CSP API research, architecture, compatibility, installation, development, and unclaimed in-game test documentation.
+
 ### Changed
 
-- User-facing notifications are now opt-in and disabled by default; disabling them also hides the live status block without affecting automatic hazard behavior or internal logging.
-- Enabled hazard notifications use minimal state-transition messages and suppress duplicate notices while the state is unchanged.
+- The repository's original Auto Yellow Hazards proof of concept has evolved into the broader AC Race Lights project. Existing historical Git tags remain predecessor history; no AC Race Lights release tag has been created yet.
 
-## [0.2.0] - 2026-08-19
+## Predecessor history
 
-### Added
-
-- Rolling-start hazard mode for Race sessions: arms after pre-green formation movement and releases at green/race start.
-- Configurable formation movement threshold, defaulting to 5 km/h.
-
-## [0.1.2] - 2026-08-19
-
-### Fixed
-
-- Preserve manually enabled hazards before checking advisory car-compatibility metadata.
-- Attempt and verify explicit CSP hazard control even when a car reports `hasTurningLights = false`, avoiding false unavailable warnings for compatible car configurations.
-
-## [0.1.1] - 2026-08-18
-
-### Added
-
-- A clearly labelled local yellow simulation switch for testing the app’s debounce and hazard-control state machine without changing CSP race state, physics, AI, or online servers.
-
-## [0.1.0] - 2026-08-18
-
-### Added
-
-- CSP Lua app that observes `raceFlagType` and responds to `ac.FlagType.Caution` transitions.
-- Explicit CSP hazard control using `ac.setTurningLights()`; no simulated keyboard input.
-- Ownership-aware handling that preserves hazards already enabled manually.
-- Configurable session scope, pit-lane behavior, delays, and notifications.
-- Safe exits for pits, car reset/teleport, session end, loading/menu, disabled sessions, and replay mode when exposed by CSP.
-- Content Manager-compatible package layout and Lua syntax validation.
+The repository contains Auto Yellow Hazards tags `v0.1.0` through `v0.2.0`. Those tags describe the predecessor app and must not be confused with an AC Race Lights release. AC Race Lights will receive a distinct release strategy after in-game validation because the historical `v0.1.0` tag is already occupied.

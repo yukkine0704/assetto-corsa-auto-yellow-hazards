@@ -1,10 +1,10 @@
 # CSP API research
 
-Research was refreshed on 2026-08-23 against temporary clones of these first-party repositories:
+Research was refreshed on 2026-08-23 against temporary clones of these first-party repositories and commits:
 
-- [`ac-custom-shaders-patch/acc-lua-sdk`](https://github.com/ac-custom-shaders-patch/acc-lua-sdk)
-- [`ac-custom-shaders-patch/acc-lua-internal`](https://github.com/ac-custom-shaders-patch/acc-lua-internal)
-- [`ac-custom-shaders-patch/app-csp-defaults`](https://github.com/ac-custom-shaders-patch/app-csp-defaults)
+- [`ac-custom-shaders-patch/acc-lua-sdk`](https://github.com/ac-custom-shaders-patch/acc-lua-sdk) at `7cf60f5a406820ee4e39f3a62ed121fa36274001`
+- [`ac-custom-shaders-patch/acc-lua-internal`](https://github.com/ac-custom-shaders-patch/acc-lua-internal) at `2031bd2d7c913e0aad3ff18a3bab86ffccad1326`
+- [`ac-custom-shaders-patch/app-csp-defaults`](https://github.com/ac-custom-shaders-patch/app-csp-defaults) at `8eac3e9d9dd8fb30da6871c3638ea01cb63f0caa`
 
 The local Assetto Corsa installation and its bundled CSP SDK were not found in the standard Steam library locations checked on this development machine. The public repositories are therefore the implementation basis. Exact runtime compatibility still needs in-game validation.
 
@@ -89,4 +89,3 @@ apps/
 ```
 
 The manifest uses `LAZY = NONE` so `script.update(dt)` continues while the settings window is closed. The generated ZIP contains only this runtime `apps/` tree.
-
