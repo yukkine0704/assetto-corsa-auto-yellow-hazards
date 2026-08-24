@@ -4,7 +4,7 @@ Context-aware race light automation for Assetto Corsa using Custom Shaders Patch
 
 AC Race Lights is a client-side race assistant for safety and traffic communication. It controls only compatible vehicle hazards and momentary headlight flash input. It never drives the car, changes physics, automates yielding, modifies race rules, or reveals information unavailable through normal player telemetry.
 
-> **Validation status:** the v0.1.0 package is an untagged release candidate. Lua syntax, 25 deterministic scenarios, a mocked CSP lifecycle, and package contents pass locally. Assetto Corsa was not available in this environment, so no car, track, replay, or online behavior is claimed as in-game verified.
+> **Validation status:** the v0.1.0 package is an untagged release candidate. Lua syntax, 25 deterministic scenarios, a mocked CSP lifecycle, and package contents pass locally. CSP 0.2.11 also compiled and loaded the complete app in an offline Practice session with the Kunos Mazda MX-5 Cup at Magione. That was a load smoke test only; physical light behavior, other session types, replay, and online visibility remain unverified.
 
 ## Features
 
@@ -34,7 +34,7 @@ The fixed priority is:
 - A recent Custom Shaders Patch build with Lua apps, `ac.StateCar` telemetry, turning-light APIs, and `ac.overrideCarControls()`.
 - Content Manager is recommended for installation.
 
-An exact minimum CSP build has not yet been established by real in-game compatibility testing. If the app does not load, update CSP before reporting a logic defect and include the CSP version and Lua log.
+Runtime loading is confirmed on CSP 0.2.11. An exact minimum CSP build has not yet been established. If the app does not load, update CSP before reporting a logic defect and include the CSP version and Lua log.
 
 ## Installation
 
@@ -158,7 +158,7 @@ Not all Assetto Corsa cars expose the same lighting capabilities.
 
 ## Known Limitations
 
-- No in-game car or track has been tested in this development environment yet.
+- CSP 0.2.11 successfully compiled and loaded the app with the Kunos Mazda MX-5 Cup at Magione, but no physical light behavior was exercised in that unattended smoke run.
 - The exact minimum compatible CSP build is not established.
 - `raceFlagType` is the one caution CSP currently presents to this client, not a complete concurrent sector-flag model.
 - Private car-script signal controls without standardized bindings or readable state cannot always be identified as manual input.
@@ -198,7 +198,7 @@ Runtime source is under `apps/lua/ACRaceLights/`. Pure logic has no CSP globals;
 
 `npm run validate` parses every shipped/test Lua file with Lua 5.2 grammar, runs the deterministic state-machine suite through the MIT-licensed Fengari test-only CLI, and executes a mocked CSP lifecycle smoke test. The current suite covers 25 named pure scenarios plus the end-to-end mock.
 
-This does not replace real Assetto Corsa testing. The complete unclaimed in-game matrix is in [TESTING.md](TESTING.md).
+This does not replace the full Assetto Corsa behavior matrix. The exact completed and outstanding checks are in [TESTING.md](TESTING.md).
 
 ## Contributing
 

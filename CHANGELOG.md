@@ -19,7 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Player pit, pre-race grid, replay, pause, results, loading, reset, finished-session, and AI-control guards.
 - Persistent master/module settings, opt-in notifications, bounded Advanced controls, and opt-in Debug telemetry.
 - Twenty-five deterministic logic scenarios, mocked CSP lifecycle smoke test, Lua syntax validation, CI, and validated ZIP generation.
-- CSP API research, architecture, compatibility, installation, development, and unclaimed in-game test documentation.
+- CSP API research, architecture, compatibility, installation, development, and explicit in-game test documentation.
+- Successful CSP 0.2.11 runtime compile/load smoke validation with the Kunos Mazda MX-5 Cup at Magione.
 
 ### Changed
 

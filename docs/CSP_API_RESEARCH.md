@@ -6,7 +6,7 @@ Research was refreshed on 2026-08-23 against temporary clones of these first-par
 - [`ac-custom-shaders-patch/acc-lua-internal`](https://github.com/ac-custom-shaders-patch/acc-lua-internal) at `2031bd2d7c913e0aad3ff18a3bab86ffccad1326`
 - [`ac-custom-shaders-patch/app-csp-defaults`](https://github.com/ac-custom-shaders-patch/app-csp-defaults) at `8eac3e9d9dd8fb30da6871c3638ea01cb63f0caa`
 
-The local Assetto Corsa installation and its bundled CSP SDK were not found in the standard Steam library locations checked on this development machine. The public repositories are therefore the implementation basis. Exact runtime compatibility still needs in-game validation.
+The public repositories were the implementation basis. A later Steam-library audit found the local installation in a nonstandard library at `D:\Games\steam dota\steamapps\common\assettocorsa`. Its bundled `extension\internal\lua-sdk\ac_apps` documentation independently confirmed the APIs below for CSP 0.2.11 b3465. On 2026-08-24 that runtime compiled every shipped module and loaded AC Race Lights successfully in an offline Practice smoke test.
 
 ## Session and flag state
 

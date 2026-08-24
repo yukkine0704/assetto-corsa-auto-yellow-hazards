@@ -2,14 +2,17 @@
 
 ## Current evidence
 
-Validated locally on 2026-08-23:
+Validated locally on 2026-08-23 and 2026-08-24:
 
 - `npm run check:lua`: passed for all runtime and test Lua files.
 - `npm test`: 25 deterministic pure-Lua scenarios passed.
 - `tests/csp_smoke.lua`: passed against a mocked CSP lifecycle.
 - `scripts/package.ps1`: generated and validated the Content Manager archive shape.
+- Installed CSP 0.2.11 b3465 compiled all 15 shipped Lua files and reported `Lua: <App: AC Race Lights> loaded and ready to run`.
+- Offline Practice load smoke passed with `ks_mazda_mx5_cup` at `magione`; the app reset for the new session, armed a valid driving state, and saved its default storage without a Lua error.
+- The temporary test `race.ini` was backed up and restored byte-for-byte after the run (restored SHA-256 `3A223393D32DA54423BA7B6289360D21FF6798B5BA3BD0817299D71DAC1CA057`).
 
-Assetto Corsa and an installed CSP SDK were not found in the standard Steam locations checked. Therefore every in-game item below is **NOT RUN**, not passed.
+The runtime evidence proves package discovery, bytecode compilation, initialization, session-state arming, and settings persistence. It does **not** prove visible hazard/flash behavior: the unattended test car remained in a controlled one-car Practice setup and no manual driving inputs were generated. Items below remain explicitly marked when not run.
 
 ## Deterministic coverage
 
@@ -30,7 +33,7 @@ The automated suite covers:
 
 Record CSP version, car, track, session type, online/offline state, result, and relevant Lua-log lines for each run.
 
-### Practice — NOT RUN
+### Practice — LOAD SMOKE PASSED; BEHAVIOR NOT RUN
 
 - Yellow activation/clear/reappearance.
 - Spin and strong reversed Incident.
