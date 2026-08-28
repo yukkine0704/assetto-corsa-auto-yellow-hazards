@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   validate:
     runs-on: windows-latest
@@ -22,3 +25,9 @@ jobs:
           name: ACRaceLights-v0.1.0
           path: dist/ACRaceLights-v0.1.0.zip
           if-no-files-found: error
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/ac-race-lights-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create "${{ github.ref_name }}" "dist/ACRaceLights-v0.1.0.zip" --title "AC Race Lights v0.1.0" --notes-file CHANGELOG.md --verify-tag
