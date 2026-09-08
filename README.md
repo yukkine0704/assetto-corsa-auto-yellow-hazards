@@ -132,7 +132,7 @@ Lapping operates only in Race. A target must:
 - not be side-by-side with the player; and
 - be within the configured relative gap.
 
-Class difference and race position are irrelevant. A faster-class car, same-lap car, physically trailing car, or car approaching from behind to unlap itself is not a target. Opponents entering or leaving the pits are not excluded.
+Class difference and race position are irrelevant. A faster-class car, same-lap car, physically trailing car, or car approaching from behind to unlap itself is not a target. Opponents currently in the pit lane or pit box are excluded.
 
 Only the closest qualifying car ahead is selected. Timing uses bounded crossing history from `lapCount + splinePosition`, with a short progress-rate fallback while history warms up. Side-by-side suppression combines longitudinal world separation, car dimensions, and total world distance.
 

@@ -28,7 +28,7 @@ The automated suite covers:
 - Spin debounce, immediate strong reversed orientation, stopped activation, continuous recovery, no off-track-only trigger, and no reverse-gear trigger.
 - Slow activation/recovery and direct Incident-to-Slow hazard continuity.
 - Start/finish wrap, bounded timing history, and signed relative gaps.
-- Lapping thresholds, completed-lap requirement, multiple-lap equivalence, pit targets, physically behind rejection, unlapping rejection, side-by-side suppression, closest target, multiple targets, per-target repeats, and immediate overtake completion.
+- Lapping thresholds, completed-lap requirement, multiple-lap equivalence, pit-target exclusion, physically behind rejection, unlapping rejection, side-by-side suppression, closest target, multiple targets, per-target repeats, and immediate overtake completion.
 - Exact incident and lapping scheduler phases, incident repeat period, cancellation, and tokenized lapping repeats.
 - Pre-existing manual hazard preservation, explicit ownership verification, unsupported degradation, no transition flicker, manual release/timer/reevaluation, and normal-headlight exclusion.
 - Pit guard and stationary pre-green Race guard.

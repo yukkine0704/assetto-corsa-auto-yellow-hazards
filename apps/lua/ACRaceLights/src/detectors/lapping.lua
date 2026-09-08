@@ -35,7 +35,7 @@ end
 function Lapping:update(player, opponents, now, timing, config)
   local closest, closestDelta
   for _, opponent in ipairs(opponents) do
-    if opponent.index ~= player.index and (player.lap - opponent.lap) >= 1 then
+    if opponent.index ~= player.index and not opponent.inPit and (player.lap - opponent.lap) >= 1 then
       local delta = Progress.circularDelta(player.spline, opponent.spline)
       if delta > 0 and (not closestDelta or delta < closestDelta) then
         closest, closestDelta = opponent, delta

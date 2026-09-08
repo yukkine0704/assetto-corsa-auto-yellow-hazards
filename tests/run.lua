@@ -206,15 +206,21 @@ test('lapping accepts 0.8 seconds and rejects invalid targets', function()
   check(not detector:update(player(), { opponent(1, 6, 0.49, 0.2, false) }, 0, timingStub, cfg), 'unlapping car behind must not trigger')
 end)
 
-test('lapping treats multiple laps identically and allows pit targets', function()
+test('lapping treats multiple laps identically and excludes pit targets', function()
   local detector, cfg = Lapping.new(), config()
   local target = opponent(1, 2, 0.51, 0.4, false)
   target.inPit = true
   target.closingSpeed = -50
-  local active, selected, due = detector:update(player(0.50, 5), { target }, 0, timingStub, cfg)
-  check(active and due)
-  equal(selected.index, 1)
-  equal(detector.debug.lapDifference, 3)
+  local validTarget = opponent(2, 4, 0.53, 0.6, false)
+  local active, selected, due = detector:update(player(0.50, 5), { target, validTarget }, 0, timingStub, cfg)
+  check(active and due, 'a valid on-track target should still be eligible')
+  equal(selected.index, 2)
+
+  detector:reset()
+  active, selected = detector:update(player(0.50, 5), { target }, 0, timingStub, cfg)
+  check(not active, 'a car in pits must never trigger lapping flash')
+  equal(selected, nil)
+  equal(detector.target, nil)
 end)
 
 test('lapping selects ahead correctly across start finish', function()

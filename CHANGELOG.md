@@ -4,6 +4,12 @@ All notable changes to AC Race Lights are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Lapping target selection now ignores cars currently in the pit lane or pit box, including when the player crosses the start/finish line.
+
 ## [0.1.0] — 2026-08-28
 
 First complete release of AC Race Lights for distribution to Assetto Corsa league drivers.
