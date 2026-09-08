@@ -2,7 +2,7 @@
 
 ## Release validation
 
-AC Race Lights v0.1.0 is released as a complete version for league distribution.
+AC Race Lights v0.1.1 is released as a complete version for league distribution.
 
 Automated and runtime validation completed on 2026-08-23 and 2026-08-24:
 
@@ -14,7 +14,7 @@ Automated and runtime validation completed on 2026-08-23 and 2026-08-24:
 - Offline Practice load smoke passed with `ks_mazda_mx5_cup` at `magione`; the app reset for the new session, armed a valid driving state, and saved its default storage without a Lua error.
 - The temporary test `race.ini` was backed up and restored byte-for-byte after the run.
 
-The maintainer subsequently exercised the app in real races and reports that the complete feature set operates correctly in live racing. This real-race validation supersedes the earlier practice-only behavior note and is the basis for publishing v0.1.0 as a complete release.
+The maintainer subsequently exercised the app in real races and reports that the complete feature set operates correctly in live racing. This real-race validation supersedes the earlier practice-only behavior note and supports publishing v0.1.1 as a complete release.
 
 Remote visibility remains environment-dependent: CSP, the server, and the car determine whether other clients see local hazard and flash changes.
 
@@ -51,7 +51,7 @@ Replication of hazards and momentary flash to remote clients, and behavior durin
 
 ## Release gate
 
-The release gate for v0.1.0 is complete:
+The release gate for v0.1.1 is complete:
 
 - Automated logic, Lua syntax, mocked lifecycle, and package validation passed.
 - CSP runtime loading passed.

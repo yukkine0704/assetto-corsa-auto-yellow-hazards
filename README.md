@@ -4,7 +4,7 @@ Context-aware race-light automation for Assetto Corsa using Custom Shaders Patch
 
 AC Race Lights is a client-side race assistant for safety and traffic communication. It controls only compatible vehicle hazards and momentary headlight-flash input. It never drives the car, changes physics, automates yielding, modifies race rules, or reveals information unavailable through normal player telemetry.
 
-> **Release status — v0.1.0 stable:** the package has passed the automated validation suite, CSP runtime loading validation, and real-race validation by the maintainer. The app is ready to distribute to Assetto Corsa league drivers. See [Known Limitations](#known-limitations) for behavior that still depends on CSP, the car, or the server.
+> **Release status — v0.1.1 stable:** this patch release includes the pit-lane lapping fix and has passed the automated validation suite, CSP runtime loading validation, and real-race validation by the maintainer. The app is ready to distribute to Assetto Corsa league drivers. See [Known Limitations](#known-limitations) for behavior that still depends on CSP, the car, or the server.
 
 ## What it does
 
@@ -39,7 +39,7 @@ Runtime loading has been validated on CSP 0.2.11. An exact minimum CSP build has
 
 ### Content Manager
 
-1. Download `ACRaceLights-v0.1.0.zip` from the release package.
+1. Download `ACRaceLights-v0.1.1.zip` from the release package.
 2. Drag the ZIP onto Content Manager.
 3. Accept the install prompt.
 4. Start a supported session and open **AC Race Lights** from the in-game app sidebar to review the settings.
@@ -196,7 +196,7 @@ When reporting a problem, include the CSP version, car, track, session type, whe
 
 ## For league administrators
 
-Distribute the single file `ACRaceLights-v0.1.0.zip` to drivers. It is a client-only Content Manager package: no server installation, car modification, track modification, or league-side plugin is required.
+Distribute the single file `ACRaceLights-v0.1.1.zip` to drivers. It is a client-only Content Manager package: no server installation, car modification, track modification, or league-side plugin is required.
 
 Recommended rollout:
 

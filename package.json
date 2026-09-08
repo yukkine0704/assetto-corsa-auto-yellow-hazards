@@ -1,7 +1,7 @@
 {
   "name": "assetto-corsa-race-lights-dev",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Development-only validation and packaging support for AC Race Lights.",
   "scripts": {
     "check:lua": "node scripts/check-lua.js",
